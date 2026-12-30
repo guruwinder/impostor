@@ -10,7 +10,8 @@ There is also a [terminal version](#in-the-terminal), where you can watch the mo
 
 You need:
 
-- Go 1.26 or later
+- Go 1.26 or later, and `make`
+- macOS or Linux. Windows has not been tried
 - A Stream API key and secret: sign in to the [Stream dashboard](https://dashboard.getstream.io), create an app, and copy both from it
 - Credit for AI models on that Stream app, as the games are paid from it
 
@@ -23,7 +24,13 @@ make build
 ./impostor check            # one tiny question to each terminal model
 ```
 
-If `check` says `HTTP 401`, the key and secret do not belong together, or the secret has been replaced since. Copy both again from the dashboard.
+`check` tests your key and the five terminal models. The browser game uses other models and voices, which are first tried when you start a game.
+
+If something goes wrong:
+
+- **`STREAM_API_KEY is not set`:** fill in `.env`, then run the `set -a` line again. Every new terminal needs it.
+- **`HTTP 401`:** the key and secret do not belong together, or the secret has been replaced since. Copy both again from the dashboard.
+- **`out of credit`:** add credit to your Stream app.
 
 Keep the secret private: `.env` is ignored by git, and the secret is never sent to the browser.
 
@@ -35,6 +42,8 @@ Keep the secret private: `.env` is ignored by git, and the secret is never sent 
 ./impostor serve            # then open http://localhost:8080
 ```
 
+If port 8080 is in use, pick another: `./impostor serve --addr localhost:8091`.
+
 Create a room, type your name, take a seat and start. Allow the microphone, or type instead of talking. Headphones help.
 
 1. **Clue.** Everyone gives a clue of 1 to 3 words: one each at the big table of nine, two at the quick table of five.
@@ -43,14 +52,19 @@ Create a room, type your name, take a seat and start. Allow the microphone, or t
 
 The impostor wins by lasting until two players are left, or through four votes (three at the quick table). Catch them and everybody else wins. The AIs remember who voted for them, and sometimes hold a grudge.
 
-Friends who open the room's link replace an AI each, up to nine people. Anyone else with the link can watch.
+Friends who open the room's link replace an AI each, up to nine people. Anyone else with the link can watch. A server holds five rooms at once, and restarting it closes them all.
 
 ### Letting friends in
 
 Browsers only allow the microphone on `localhost` or over HTTPS, so friends need an HTTPS address.
 
-- **From your computer:** with [Tailscale](https://tailscale.com/kb/1223/funnel), `tailscale funnel 8080` gives a public HTTPS address for as long as it runs. Create the room at that address, so that the link you copy works for friends. The tunnel must support server-sent events; Cloudflare's quick tunnels do not.
-- **On a server:** use the `Dockerfile` on a host that keeps exactly **one** container always on, as rooms are kept in memory. Set `STREAM_API_KEY` and `STREAM_API_SECRET` there. Hosts that stop a program after a few minutes, such as serverless functions, do not work.
+- **From your computer:** with [Tailscale](https://tailscale.com/kb/1223/funnel), `tailscale funnel 8080` gives a public HTTPS address for as long as it runs (use the port your server is on). Create the room at that address, so that the link you copy works for friends. The tunnel must support server-sent events; Cloudflare's quick tunnels do not.
+- **On a server:** use the `Dockerfile` on a host that keeps exactly **one** container always on, as rooms are kept in memory. Set `STREAM_API_KEY` and `STREAM_API_SECRET` there. Saved games are lost with the container. Hosts that stop a program after a few minutes, such as serverless functions, do not work. To try the container on your computer:
+
+  ```sh
+  docker build -t impostor .
+  docker run --rm -p 8080:8080 --env-file .env impostor
+  ```
 
 **Anyone who can open the page can start games on your credit.** There is no login. The only limit is `--max-games`, 30 for each run of the server, so keep it low if the address is public.
 
@@ -70,7 +84,7 @@ Five models from different companies play two rounds of clues, two rounds of tal
 | `./impostor play` | Gives you one of the five seats. The models are not told |
 | `./impostor replay <file>` | Shows a saved game again, without calling any model |
 | `./impostor tournament` | Plays many games and prints a leaderboard |
-| `./impostor leaderboard <folder>` | Builds the leaderboard again from saved games |
+| `./impostor leaderboard <folder>` | Builds the leaderboard again from saved games, and writes it there as `leaderboard.md` |
 | `./impostor check` | Asks each model one tiny question |
 
 Options go before the file:
@@ -80,7 +94,7 @@ Options go before the file:
 - `play`: `--as impostor` or `--as crew` picks your role
 - `tournament`: `--games N` is a multiple of the number of models, `--parallel P` is how many run at once, and `--party` works as above. No game starts once `--max-cost` (default $2) is spent, but games already running may go slightly over
 
-Games are saved in `games/`, which git ignores.
+Games are saved in `games/`, which git ignores. Those with `--party` go in `games/party/` and have a leaderboard of their own: `./impostor leaderboard games/party`.
 
 The notes are a line each model writes for the audience when asked. They are not its real reasoning.
 
