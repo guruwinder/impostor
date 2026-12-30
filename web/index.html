@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Impostor — find the liar out loud</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+
+<header id="top">
+  <span class="logo">IMPOSTOR</span>
+  <ol id="steps" hidden>
+    <li data-step="clues">1 Clues</li><li data-step="argument">2 Argue</li><li data-step="vote">3 Vote</li><li data-step="result">4 Reveal</li>
+  </ol>
+  <span id="secret" hidden></span>
+  <button id="inviteTop" class="ghost" type="button" hidden>Invite</button>
+  <button id="openHistory" class="ghost" type="button" hidden>Transcript</button>
+</header>
+
+<section id="lobby" hidden>
+  <h1>One of you is <em>lying</em>.</h1>
+  <p class="lead">Everyone gets a secret word — except one, the impostor. Talk it out and find them.</p>
+  <ol class="rules">
+    <li><b>Clue.</b> Say 1 to 3 words that prove you know the word, without giving it away.</li>
+    <li><b>Argue.</b> Accuse, defend, interrupt. Press <kbd>Jump in</kbd> to talk over anyone.</li>
+    <li><b>Vote.</b> Catch the impostor. Vote out the wrong player and it goes on without them, until only two are left.</li>
+  </ol>
+  <form id="startForm">
+    <label for="name">Your name</label>
+    <div class="row">
+      <input id="name" placeholder="Type your name" minlength="2" maxlength="20" required autocomplete="off">
+      <button class="main">Take a seat</button>
+    </div>
+  </form>
+  <div id="seated" hidden>
+    <ul id="people"></ul>
+    <label>Table <select id="size">
+      <option value="9">Big: 9 players</option>
+      <option value="5">Quick: 5 players</option>
+    </select></label>
+    <p id="fill" class="small"></p>
+    <button id="begin" class="main" type="button">Start the game</button>
+  </div>
+  <button id="invite" class="ghost" type="button">Copy the link for friends</button>
+  <p id="startProblem" class="problem" role="alert"></p>
+  <p class="small">Headphones help. Your speech is transcribed and sent to AI models. Audio is not stored, but the host's computer keeps a transcript.</p>
+</section>
+
+<section id="card" hidden>
+  <div id="flip">
+    <p class="small">Your secret card</p>
+    <p id="role"></p>
+    <p id="word"></p>
+    <p id="category"></p>
+    <p id="goal"></p>
+  </div>
+</section>
+
+<main id="table" hidden>
+  <div id="center">
+    <div id="banner" aria-hidden="true">ARGUE!</div>
+    <div id="bubble">
+      <p id="who"></p>
+      <p id="line"></p>
+      <p id="at"></p>
+    </div>
+    <div id="result" hidden>
+      <h2 id="verdict"></h2>
+      <p id="why"></p>
+      <ul id="votes"></ul>
+      <div id="unmask">
+        <div id="unmaskFace"></div>
+        <p id="unmaskName"></p>
+        <p id="theWord"></p>
+      </div>
+      <section id="recap"><h3></h3><ul></ul></section>
+      <details id="notes"><summary>What the AIs were thinking</summary><ul></ul></details>
+    </div>
+  </div>
+</main>
+
+<footer id="dock" hidden>
+  <p id="missed" role="status" hidden></p>
+  <p id="do" role="status" aria-live="polite"></p>
+  <p id="clock" aria-hidden="true" hidden></p>
+  <p id="problem" class="problem" role="alert"></p>
+  <form id="act">
+    <input id="text" maxlength="200" autocomplete="off" aria-label="Your words">
+    <div id="choices"></div>
+    <button id="main" class="main"></button>
+  </form>
+  <p id="status" class="small"></p>
+</footer>
+
+<dialog id="history" aria-label="Transcript">
+  <h2>Said so far</h2>
+  <ol id="log"></ol>
+  <form method="dialog"><button class="ghost">Close</button></form>
+</dialog>
+<div id="audio"></div>
+<script type="module" src="app.js"></script>

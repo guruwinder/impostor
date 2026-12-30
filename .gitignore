@@ -1,0 +1,7 @@
+games/
+/impostor
+*.log
+.env
+.env.*
+.DS_Store
+!.env.example
