@@ -4,25 +4,28 @@ A party game you play out loud against AI models, in your browser. Everyone is t
 
 There is also a [terminal version](#in-the-terminal), where you can watch the models play each other.
 
-It is written in Go on [Stream Agents](https://github.com/GetStream/stream-agents-go), which reaches every model and voice with one key.
+> **You need a Stream API key and secret to play.** The game runs on [Stream Agents](https://github.com/GetStream/stream-agents-go), which provides the AI models, the voices and the calls. That one key covers all of them, so you need no separate keys for OpenAI, Anthropic, Google or the others.
 
 ## Setup
 
 You need:
 
 - Go 1.26 or later
-- A Stream app with credit for AI models. Get its key and secret from the [Stream dashboard](https://dashboard.getstream.io)
+- A Stream API key and secret: sign in to the [Stream dashboard](https://dashboard.getstream.io), create an app, and copy both from it
+- Credit for AI models on that Stream app, as the games are paid from it
 
 ```sh
 git clone https://github.com/guruwinder/impostor.git
 cd impostor
-cp .env.example .env        # then put your key and secret in it
+cp .env.example .env        # then put your Stream key and secret in it
 set -a; . ./.env; set +a    # the game reads the environment, not the file
 make build
 ./impostor check            # one tiny question to each terminal model
 ```
 
 If `check` says `HTTP 401`, the key and secret do not belong together, or the secret has been replaced since. Copy both again from the dashboard.
+
+Keep the secret private: `.env` is ignored by git, and the secret is never sent to the browser.
 
 **Games cost money.** Every turn is a call to a paid model, and voice games also pay for speech. Start with one game and check your Stream usage.
 
