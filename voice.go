@@ -96,7 +96,8 @@ func newStreamCall(ctx context.Context, ais int) (*streamCall, error) {
 	defer cancel()
 	if _, err := agents.DefineAgent(ctx, backend, acceleration.AgentConfigRequest{
 		Name:   agentConfig,
-		Mode:   new(acceleration.AgentModeVoice), // with text, the default, no speech is reported
+		Mode:   new(acceleration.AgentModeVoice),
+		Sts:    new(""), // or Stream picks a speech-to-speech model, with which Say does nothing
 		Limits: &acceleration.AgentLimits{MaxIdleTimeoutSeconds: new(int(gameWithin.Seconds()))},
 	}); err != nil {
 		return nil, redacted{fmt.Errorf("storing the voice settings: %w", err)}
